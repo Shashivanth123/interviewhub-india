@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InterviewHub India — Daily Walk-in & Online Interviews</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-theme="dark">
+
+<!-- ===== Top App Bar ===== -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo">🎯</span>
+    <div class="brand">
+      <h1>InterviewHub <span class="accent">India</span></h1>
+      <p class="tagline">Daily Walk-ins &amp; Online Interviews, All in One Place</p>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <button id="themeToggle" class="icon-btn" title="Toggle dark/light mode">🌙</button>
+    <button id="favToggleView" class="icon-btn" title="Show favorites">⭐</button>
+    <div id="authArea" class="auth-area">
+      <button id="loginBtn" class="btn btn-google">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 5.1 29.6 3 24 3c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 45c5.5 0 10.5-2.1 14.3-5.5l-6.6-5.6C29.6 35.6 27 36.5 24 36.5c-5.3 0-9.7-3.1-11.3-7.5l-6.6 5.1C9.6 40.6 16.2 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 3-3.3 5.4-6.3 6.9l6.6 5.6C39.3 37.5 43 31.5 43 24c0-1.4-.1-2.7-.4-3.5z"/></svg>
+        Sign in with Google
+      </button>
+      <div id="userChip" class="user-chip hidden">
+        <img id="userPhoto" src="" alt="" />
+        <span id="userName"></span>
+        <button id="logoutBtn" class="icon-btn" title="Sign out">⎋</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Filter Bar ===== -->
+<section class="filter-bar">
+  <input id="searchInput" type="text" placeholder="🔍 Search company, role, skill..." class="search-input" />
+
+  <select id="filterDomain"><option value="">All Domains</option></select>
+  <select id="filterLocation"><option value="">All Locations</option></select>
+  <select id="filterType">
+    <option value="">Walk-in / Online</option>
+    <option value="Walk-in">Walk-in</option>
+    <option value="Online">Online</option>
+  </select>
+  <select id="filterExperience">
+    <option value="">Any Experience</option>
+    <option value="Fresher">Fresher</option>
+    <option value="0-2">0-2 yrs</option>
+    <option value="2-5">2-5 yrs</option>
+    <option value="5+">5+ yrs</option>
+  </select>
+  <select id="filterEmployment">
+    <option value="">Any Employment</option>
+    <option value="Full-time">Full-time</option>
+    <option value="Part-time">Part-time</option>
+    <option value="Internship">Internship</option>
+  </select>
+  <label class="chk"><input type="checkbox" id="filterRemote" /> Remote only</label>
+  <input id="filterDate" type="date" title="Interview date" />
+  <button id="clearFilters" class="btn btn-ghost">Clear</button>
+  <button id="addInterviewBtn" class="btn btn-primary hidden">+ Add Interview</button>
+  <button id="seedDataBtn" class="btn btn-ghost hidden">🌱 Seed Sample Data</button>
+</section>
+
+<!-- ===== Stats Strip ===== -->
+<section class="stats-strip" id="statsStrip">
+  <div class="stat-pill"><span id="statToday">0</span> Today</div>
+  <div class="stat-pill"><span id="statWalkin">0</span> Walk-ins</div>
+  <div class="stat-pill"><span id="statOnline">0</span> Online</div>
+  <div class="stat-pill"><span id="statTotal">0</span> Total Listed</div>
+</section>
+
+<!-- ===== Main Content ===== -->
+<main id="mainContent">
+  <div id="loadingState" class="loading-state">Loading interviews…</div>
+  <div id="emptyState" class="empty-state hidden">No interviews match your filters. Try clearing them.</div>
+  <div id="feed"></div>
+</main>
+
+<!-- ===== Add / Edit Interview Modal ===== -->
+<div id="interviewModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Interview</h2>
+      <button class="icon-btn" id="closeModal">✕</button>
+    </div>
+    <form id="interviewForm" class="modal-form">
+      <input type="hidden" id="fId" />
+      <div class="form-grid">
+        <label>Company Name*<input required id="fCompany" /></label>
+        <label>Job Role*<input required id="fRole" /></label>
+        <label>Domain*
+          <select required id="fDomain">
+            <option value="">Select</option>
+            <option>Software Development</option><option>Python</option><option>AI/ML</option>
+            <option>Gen AI</option><option>Agentic AI</option>
+            <option>Data Science</option><option>Testing</option><option>DevOps</option>
+            <option>Cloud</option><option>Cybersecurity</option><option>UI/UX</option>
+            <option>Digital Marketing</option><option>HR</option><option>Finance</option>
+            <option>Mechanical</option><option>Civil</option><option>Electrical</option>
+            <option>Healthcare</option><option>BPO</option><option>Sales</option><option>Other</option>
+          </select>
+        </label>
+        <label>Experience Required<input id="fExperience" placeholder="e.g. Fresher / 2-4 yrs" /></label>
+        <label>Salary<input id="fSalary" placeholder="e.g. 4-6 LPA" /></label>
+        <label>Skills Required<input id="fSkills" placeholder="comma,separated,list" /></label>
+        <label>Interview Type*
+          <select required id="fType"><option>Walk-in</option><option>Online</option></select>
+        </label>
+        <label>Employment Type
+          <select id="fEmployment"><option>Full-time</option><option>Part-time</option><option>Internship</option></select>
+        </label>
+        <label>Interview Date*<input required type="date" id="fDate" /></label>
+        <label>Interview Time<input type="time" id="fTime" /></label>
+        <label>Location*
+          <select required id="fLocation">
+            <option value="">Select</option>
+            <option>Hyderabad</option><option>Bengaluru</option><option>Chennai</option><option>Pune</option>
+            <option>Mumbai</option><option>Delhi</option><option>Noida</option><option>Gurugram</option>
+            <option>Kolkata</option><option>Ahmedabad</option><option>Kochi</option><option>Visakhapatnam</option>
+            <option>Vijayawada</option><option>Remote</option><option>Work From Home</option><option>Other</option>
+          </select>
+        </label>
+        <label class="chk-inline"><input type="checkbox" id="fRemote" /> This is a remote / WFH role</label>
+        <label>Venue / Meeting Link<input id="fVenue" placeholder="Address or Zoom/Meet link" /></label>
+        <label>Last Date to Apply<input type="date" id="fLastDate" /></label>
+        <label>Apply Link<input id="fApplyLink" placeholder="https://..." /></label>
+        <label>HR Contact<input id="fHrContact" placeholder="Name / Email / Phone" /></label>
+        <label>Source Website<input id="fSource" placeholder="e.g. Naukri, LinkedIn, Company site" /></label>
+        <label class="full-width">Job Description<textarea id="fDescription" rows="3"></textarea></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="deleteInterviewBtn" class="btn btn-danger hidden">Delete</button>
+        <button type="submit" class="btn btn-primary">Save Interview</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Onboarding / Preferences Modal ===== -->
+<div id="prefsModal" class="modal hidden">
+  <div class="modal-card small">
+    <div class="modal-header">
+      <h2>Your Job Preferences</h2>
+      <button class="icon-btn" id="closePrefs">✕</button>
+    </div>
+    <p class="muted">Used to send you matching email &amp; push alerts.</p>
+    <form id="prefsForm" class="modal-form">
+      <label>Preferred Domains (comma separated)<input id="pDomains" placeholder="e.g. Python, AI/ML" /></label>
+      <label>Preferred Locations (comma separated)<input id="pLocations" placeholder="e.g. Hyderabad, Remote" /></label>
+      <label class="chk-inline"><input type="checkbox" id="pDailySummary" checked /> Send me a daily morning summary email</label>
+      <label class="chk-inline"><input type="checkbox" id="pInstantAlerts" checked /> Notify me instantly for matching new interviews</label>
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-primary">Save Preferences</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<button id="prefsFab" class="fab hidden" title="Notification Preferences">🔔</button>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- Firebase Compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-messaging-compat.js"></script>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
